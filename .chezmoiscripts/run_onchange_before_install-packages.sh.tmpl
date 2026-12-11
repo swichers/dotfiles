@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# brews/ai.brew hash: {{ include "brews/ai.brew" | sha256sum }}
+# brews/cli.brew hash: {{ include "brews/cli.brew" | sha256sum }}
+# brews/devtools.brew hash: {{ include "brews/devtools.brew" | sha256sum }}
+{{ if (eq .chezmoi.os "darwin") -}}
+# brews/gui.brew hash: {{ include "brews/gui.brew" | sha256sum }}
+{{ end -}}
+
+{{ if (eq .chezmoi.os "linux") -}}
+# Install Homebrew prerequisites on Debian/Ubuntu
+APT_PREREQS=("build-essential" "procps" "curl" "file" "git" "unzip")
+MISSING_PREREQS=()
+for pkg in "${APT_PREREQS[@]}"; do
+  if ! dpkg -s "${pkg}" >/dev/null 2>&1; then
+    MISSING_PREREQS+=("${pkg}")
+  fi
+done
+
+if [ ${#MISSING_PREREQS[@]} -gt 0 ]; then
+  echo "Installing Homebrew prerequisites: ${MISSING_PREREQS[*]}"
+  sudo apt-get update && sudo apt-get install -y "${MISSING_PREREQS[@]}"
+fi
+{{ end -}}
+
+# Install Homebrew
+if ! command -v brew >/dev/null 2>&1; then
+  for brew_bin in /home/linuxbrew/.linuxbrew/bin/brew /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "${brew_bin}" ]; then
+      eval "$("${brew_bin}" shellenv)"
+      break
+    fi
+  done
+fi
+
+if ! command -v brew >/dev/null 2>&1; then
+  echo "Installing Homebrew"
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  for brew_bin in /home/linuxbrew/.linuxbrew/bin/brew /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "${brew_bin}" ]; then
+      eval "$("${brew_bin}" shellenv)"
+      break
+    fi
+  done
+fi
+
+# Bootstrap fnm and a default Node LTS so npm entries in any brewfile work
+if ! command -v fnm >/dev/null 2>&1; then
+  brew install fnm
+fi
+
+eval "$(fnm env --shell bash)"
+if ! command -v npm >/dev/null 2>&1; then
+  echo "Installing default Node LTS via fnm"
+  fnm install --lts
+  fnm default lts-latest
+  eval "$(fnm env --shell bash)"
+fi
+
+# Install all Brewfiles
+BREWFILES=("ai.brew" "cli.brew" "devtools.brew")
+{{ if (eq .chezmoi.os "darwin") -}}
+BREWFILES+=("gui.brew")
+{{ end -}}
+
+for brewfile in "${BREWFILES[@]}"; do
+  if [ -f "{{ .chezmoi.sourceDir }}/brews/${brewfile}" ]; then
+    brew bundle --file="{{ .chezmoi.sourceDir }}/brews/${brewfile}" install
+  fi
+done

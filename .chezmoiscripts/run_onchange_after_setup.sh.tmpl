@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+# Ensure Homebrew binaries are on PATH when running during initial bootstrap
+if ! command -v brew >/dev/null 2>&1; then
+  for brew_bin in /home/linuxbrew/.linuxbrew/bin/brew /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -x "${brew_bin}" ]; then
+      eval "$("${brew_bin}" shellenv)"
+      break
+    fi
+  done
+fi
+
+# Install Composer Packages
+declare -a COMPOSER_PACKAGES=("ergebnis/composer-normalize")
+
+# Check if composer is installed.
+if command -v composer >/dev/null 2>&1; then
+  for PACKAGE in "${COMPOSER_PACKAGES[@]}"; do
+    if ! composer global info "${PACKAGE}" >/dev/null 2>&1; then
+      echo "Installing ${PACKAGE}"
+      composer global require --dev "${PACKAGE}"
+    fi
+  done
+else
+  echo "Composer not found, skipping global package installation."
+fi
+
+# Set Fish as default shell
+if command -v fish >/dev/null 2>&1; then
+  FISH_PATH=$(command -v fish)
+  if [ "$SHELL" != "$FISH_PATH" ]; then
+    echo "Setting Fish as default shell"
+    if ! grep -q "$FISH_PATH" /etc/shells; then
+      echo "$FISH_PATH" | sudo tee -a /etc/shells >/dev/null
+    fi
+    chsh -s "$FISH_PATH"
+  fi
+fi
+
+# Configure Git local pager
+if command -v delta >/dev/null 2>&1; then
+  git config --file ~/.gitconfig.local core.pager "delta"
+fi
+
+# Install Awesome Vimrc
+if [ ! -d "${HOME}/.vim_runtime" ]; then
+  echo "Installing Awesome Vimrc"
+  git clone --depth=1 https://github.com/amix/vimrc.git ~/.vim_runtime
+  sh ~/.vim_runtime/install_awesome_vimrc.sh
+fi
+
+# Initialize RTK (Rust Token Killer) globally
+if command -v rtk >/dev/null 2>&1; then
+  rtk init --global --auto-patch
+fi

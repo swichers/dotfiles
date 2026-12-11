@@ -1,0 +1,11 @@
+tap 'anomalyco/tap', trusted: true
+
+cask 'antigravity-cli'
+cask 'claude-code'
+
+brew 'anomalyco/tap/opencode', trusted: true
+brew 'repomix'
+brew 'rtk'
+
+# No Homebrew formula; installed via brew bundle's npm support
+npm '@atlassian/mcp-compressor'

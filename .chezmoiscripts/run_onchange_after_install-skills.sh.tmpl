@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Trigger re-run when skills are added/removed/updated:
+# {{ range (glob "skills/*/*") }}{{ . }}:{{ include . | sha256sum }} {{ end }}
+
+SKILLS_SRC="{{ .chezmoi.sourceDir }}/skills"
+AGENT_SKILLS_DIRS=("${HOME}/.agents/skills")
+
+if [ -d "${HOME}/.claude" ]; then
+  AGENT_SKILLS_DIRS+=("${HOME}/.claude/skills")
+fi
+
+for target_dir in "${AGENT_SKILLS_DIRS[@]}"; do
+  mkdir -p "${target_dir}"
+
+  # Remove dangling symlinks that point into this repo's skills/ directory
+  for existing in "${target_dir}"/*; do
+    if [ -L "${existing}" ] && [ ! -e "${existing}" ]; then
+      case "$(readlink "${existing}")" in
+        "${SKILLS_SRC}/"*) rm -f "${existing}" ;;
+      esac
+    fi
+  done
+
+  # Link each skill from dotfiles/skills/
+  for skill_path in "${SKILLS_SRC}"/*; do
+    [ -d "${skill_path}" ] || continue
+    skill_name=$(basename "${skill_path}")
+    target="${target_dir}/${skill_name}"
+
+    if [ -d "${target}" ] && [ ! -L "${target}" ]; then
+      rm -rf "${target}"
+    fi
+
+    ln -sfn "${skill_path}" "${target}"
+  done
+done

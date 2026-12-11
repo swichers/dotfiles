@@ -1,0 +1,40 @@
+tap 'atlassian/homebrew-acli', trusted: true
+tap 'hashicorp/tap', trusted: true
+tap 'terraform-linters/tap', trusted: true
+
+cask 'slack-cli'
+cask 'terraform-linters/tap/tflint', trusted: true
+
+brew 'act'
+brew 'atlassian/homebrew-acli/acli', trusted: true
+brew 'awscli'
+brew 'bats-core'
+brew 'composer'
+brew 'curlie'
+brew 'docker-compose'
+brew 'eksctl'
+brew 'fnm'
+brew 'gcc'
+brew 'gh'
+brew 'git'
+brew 'git-delta'
+brew 'hashicorp/tap/terraform', trusted: true
+brew 'helm'
+brew 'htmlq'
+brew 'k9s'
+brew 'kubernetes-cli'
+brew 'lando-cli'
+brew 'lazydocker'
+brew 'lazygit'
+brew 'maven'
+brew 'mysql-client'
+brew 'ruff'
+brew 'shellcheck'
+brew 'shfmt'
+brew 'sqlite'
+brew 'terraformer'
+brew 'trivy'
+brew 'uv'
+brew 'xh'
+brew 'yamlfmt'
+brew 'yq'

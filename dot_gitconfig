@@ -1,0 +1,107 @@
+[user]
+	email = me@stevenwichers.com
+	name = Steven Wichers
+
+[color "branch"]
+    current = yellow reverse
+    local = yellow
+    remote = green
+
+[color "status"]
+    branch = yellow bold
+    added = green
+    changed = yellow
+    untracked = red
+
+[core]
+    compression = 9
+    # Setup a local excludes file so we can add some universally ignorable files like .DS_Store and Thumbs.db
+    excludesfile = ~/.gitignore.global
+    # This tells git to not bother with file permissions, which can cause issues when sharing repos across different operating systems
+    filemode = false
+    eol = lf
+    autocrlf = input
+    whitespace = space-before-tab,tab-in-indent,trailing-space,cr-at-eol
+    sharedrepository = 1
+    editor = nano
+    pager = delta
+
+[diff]
+    renames = copies
+    # Use the histogram algorithm for diffing, which is generally better at finding minimal diffs in code
+    algorithm = histogram
+
+[fetch]
+    # Automatically prune remote-tracking branches that no longer exist on the remote when fetching
+    prune = true
+
+[log]
+    date = relative
+    commit = abbrev
+
+[branch]
+    sort = -committerdate
+    autoSetupMerge = always
+
+[pretty]
+    nametree = "%C(auto)%h%d %s %C(dim white)<%cr • %an>"
+    lprintfoutput = %h%x00%cd%x00%s%x00%an%x00%d
+    lgprintfoutput = %x00%h%x00%s%x00%cd%x00%an%x00%d
+
+[push]
+    default = simple
+    autoSetupRemote = true
+
+[include]
+    # This allows us to have a separate local config file that isn't checked into version control, where we can put machine-specific settings or overrides
+    path = ~/.gitconfig.local
+
+[pull]
+	rebase = true
+
+[init]
+	defaultBranch = main
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true
+
+[merge]
+	conflictStyle = zdiff3
+
+[rerere]
+    # Setting to true will cause git to remember how merge conflicts are resolved, so that if you encounter the same conflict again in the future, git can automatically apply the same resolution.
+    # This can save a lot of time when dealing with recurring conflicts in long-running branches.
+    # CAUTION: If you ever need to change how a resolution happened, you must clear the rerere cache.
+	enabled = false
+
+[worktree]
+	useRelativePaths = 1
+
+[alias]
+    co = checkout
+    st = status -s
+    df = diff
+    ds = diff --staged
+    br = branch
+    ci = commit
+    rb = rebase
+    unstage = reset HEAD
+    # Removes the previous commit and leaves the changes in the working directory
+    undo = reset --soft HEAD^
+    difflog = log -p
+    last = log -n1 --pretty=oneline --abbrev-commit
+    # This alias shows a nice graph of the commit history, with one line per commit and abbreviated commit hashes.
+    tree = log --graph --pretty=nametree
+    # This alias allows you to easily transplant commits from one branch onto another. You specify the target branch and the base branch, and it rebases the commits from the base branch onto the target branch.
+    transplant = "!f() { echo \"Transplanting commits from $2..HEAD onto $1...\"; git rebase --onto \"$1\" \"$2\" HEAD; }; f"
+    # This alias shows all commits that are in the current branch but not in the specified branch, which is useful for seeing what's new in the current branch compared to another branch.
+    whats-mine = "!f() { git log \"$1\"..HEAD --oneline; }; f"
+    # This alias generates a report of commits and file changes between two branches, formatted in a way that's suitable for sharing in a chat or documentation.
+    report = "!f() { \\\n    echo \"h3. Commits in this Update\"; \\\n    echo \"{code:text}\"; \\\n    git log \"$1\"..\"$2\" --oneline; \\\n    echo \"{code}\"; \\\n    echo \"\"; \\\n    echo \"h3. File Changes\"; \\\n    echo \"{code:text}\"; \\\n    git diff \"$1\"..\"$2\" --stat; \\\n    echo \"{code}\"; \\\n}; f"
+
+
+    #shows files changed in the log history
+    #lg-full = log --name-status --pretty=fuller
