@@ -40,6 +40,7 @@ if status is-interactive
 
   if type -q zoxide
     zoxide init fish | source
+    abbr -a cd z
   end
 
   if type -q direnv
@@ -78,5 +79,17 @@ if status is-interactive
 
   if type -q prettyping
     abbr -a ping 'prettyping --nolegend'
+  end
+
+  if type -q fd
+    abbr -a find fd
+  end
+
+  if type -q yq
+    abbr -a jq yq
+  end
+
+  if type -q xh
+    abbr -a http xh
   end
 end
